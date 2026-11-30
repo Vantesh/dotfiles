@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Ensure npm plugins listed in opencode.json are installed.
+set -euo pipefail
+
+CONFIG="{{ .chezmoi.homeDir }}/.config/opencode/opencode.json"
+
+if ! command -v opencode >/dev/null 2>&1 || ! command -v python3 >/dev/null 2>&1; then
+  echo "opencode-plugins: opencode or python3 not found, skipping" >&2
+  exit 0
+fi
+
+mapfile -t plugins < <(python3 - "$CONFIG" <<'PY'
+import json
+import sys
+
+try:
+    with open(sys.argv[1], encoding="utf-8") as f:
+        data = json.load(f)
+except (OSError, ValueError):
+    sys.exit(0)
+
+for plugin in data.get("plugins", []):
+    if isinstance(plugin, str) and plugin.strip():
+        print(plugin.strip())
+PY
+)
+
+if ((${#plugins[@]} == 0)); then
+  exit 0
+fi
+
+installed="$(opencode plugin list 2>/dev/null || true)"
+for plugin in "${plugins[@]}"; do
+  if printf '%s\n' "$installed" | grep -Fq -- "$plugin"; then
+    continue
+  fi
+  echo "opencode-plugins: installing $plugin"
+  opencode plugin add "$plugin"
+done
