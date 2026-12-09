@@ -1,3 +1,7 @@
+all roads lead to nix
+
+[nixdots](https://github.com/Vantesh/nixdots)
+
 # Dotfiles
 
 My Arch-based workstation with Hyprland, Noctalia, Fish and Kitty, managed using Chezmoi, Mise and Python.
