@@ -1,6 +1,4 @@
-all roads lead to nix
-
-[nixdots](https://github.com/Vantesh/nixdots)
+All roads lead to [Nix](https://github.com/Vantesh/stark).
 
 # Dotfiles
 
